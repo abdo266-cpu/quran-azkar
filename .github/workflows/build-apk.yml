@@ -39,6 +39,10 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Accept Android SDK Licenses
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+
       - name: Build Android project with Capacitor
         run: |
           npm init -y
