@@ -9,20 +9,19 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Clone repository
+      - name: Download repository archive
         run: |
-          rm -rf * .[!.]* 2>/dev/null || true
-          git clone --depth 1 --branch main https://github.com/${{ github.repository }}.git temp_repo
-          mv temp_repo/* . 2>/dev/null || true
-          mv temp_repo/.[!.]* . 2>/dev/null || true
-          rm -rf temp_repo
+          curl -fsSL -L "https://github.com/${{ github.repository }}/archive/refs/heads/main.zip" -o repo.zip
+          unzip -q repo.zip
+          cp -r *-main/* . 2>/dev/null || true
+          rm -rf repo.zip *-main
 
-      - name: Prepare www folder
+      - name: Prepare web directory
         run: |
           mkdir -p www
           for item in *; do
-            if [ "$item" != "www" ]; then
-              mv "$item" www/
+            if [ "$item" != "www" ] && [ "$item" != ".github" ]; then
+              mv "$item" www/ 2>/dev/null || true
             fi
           done
 
