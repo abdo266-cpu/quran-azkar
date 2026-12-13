@@ -9,14 +9,22 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - name: Clone repository
+        run: |
+          rm -rf * .[!.]* 2>/dev/null || true
+          git clone --depth 1 --branch main https://github.com/${{ github.repository }}.git temp_repo
+          mv temp_repo/* . 2>/dev/null || true
+          mv temp_repo/.[!.]* . 2>/dev/null || true
+          rm -rf temp_repo
 
-      - name: Prepare web directory
+      - name: Prepare www folder
         run: |
           mkdir -p www
-          shopt -s extglob dotglob
-          mv !(www|.github) www/ 2>/dev/null || true
+          for item in *; do
+            if [ "$item" != "www" ]; then
+              mv "$item" www/
+            fi
+          done
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -32,7 +40,7 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Initialize Capacitor and install Android
+      - name: Build Android project with Capacitor
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
